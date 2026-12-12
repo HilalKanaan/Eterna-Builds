@@ -1,65 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface ContactPayload {
-  name: string;
-  email: string;
-  phone: string;
-  country: string;      // "lebanon" | "ksa"
-  projectType: string;  // "commercial" | "private" | "organizational"
-  services: string[];   // ["design", "pm", "supervision", "execution"]
-}
-
-// ─── Label maps ───────────────────────────────────────────────────────────────
-
-const COUNTRY_LABELS: Record<string, string> = {
-  lebanon: "Lebanon",
-  ksa: "Saudi Arabia",
-};
-
-const PROJECT_TYPE_LABELS: Record<string, string> = {
-  commercial: "Commercial Project",
-  private: "Private Project",
-  organizational: "Organizational Project",
-};
-
-const SERVICE_LABELS: Record<string, string> = {
-  design: "Design",
-  pm: "Project Management & Consultancy",
-  supervision: "Supervision",
-  execution: "Execution & Contracting",
-};
-
-const KNOWN_SERVICES = new Set(Object.keys(SERVICE_LABELS));
-
-// ─── Phone normalization ──────────────────────────────────────────────────────
-
-function normalizePhone(raw: string, country: string): string {
-  let digits = raw.replace(/\D/g, "");
-  if (digits.startsWith("00")) digits = digits.slice(2);
-  if (digits.startsWith("961") || digits.startsWith("966")) return digits;
-  if (digits.startsWith("0")) return "961" + digits.slice(1);
-  return (country === "ksa" ? "966" : "961") + digits;
-}
-
-// ─── Validation ───────────────────────────────────────────────────────────────
-
-function validate(body: Partial<ContactPayload>): string | null {
-  if (!body.name || body.name.trim().length < 2) return "Name is required.";
-  if (!body.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email))
-    return "A valid email address is required.";
-  if (!body.phone || body.phone.replace(/\D/g, "").length < 5)
-    return "A valid phone number is required.";
-  if (!body.country || !COUNTRY_LABELS[body.country])
-    return "Please select a country.";
-  if (!body.projectType || !PROJECT_TYPE_LABELS[body.projectType])
-    return "Please select a project type.";
-  if (!body.services || body.services.length === 0)
-    return "Please select at least one service.";
-  return null;
-}
+import {
+  COUNTRY_LABELS,
+  PROJECT_TYPE_LABELS,
+  SERVICE_LABELS,
+  escapeHtml,
+  normalizePhone,
+  parseContact,
+  type ContactPayload,
+} from "@/lib/contact";
 
 // ─── Email template ───────────────────────────────────────────────────────────
 
@@ -67,7 +16,6 @@ function buildEmailHtml(data: ContactPayload): string {
   const country = COUNTRY_LABELS[data.country];
   const projectType = PROJECT_TYPE_LABELS[data.projectType];
   const servicesHtml = data.services
-    .filter((s) => KNOWN_SERVICES.has(s))
     .map((s) => `<li style="margin-bottom:6px;font-size:13px;color:#2c2c2c;">${SERVICE_LABELS[s]}</li>`)
     .join("");
 
@@ -97,7 +45,7 @@ function buildEmailHtml(data: ContactPayload): string {
           <tr>
             <td style="padding:40px 40px 32px;">
               <p style="margin:0 0 20px;font-size:16px;color:#2c2c2c;line-height:1.6;">
-                Dear ${data.name},
+                Dear ${escapeHtml(data.name)},
               </p>
               <p style="margin:0 0 24px;font-size:15px;color:#4a4a4a;line-height:1.75;">
                 Thank you for contacting Eterna Builds. We have received your project enquiry
@@ -174,7 +122,6 @@ function buildOwnerEmailHtml(data: ContactPayload): string {
   const country = COUNTRY_LABELS[data.country];
   const projectType = PROJECT_TYPE_LABELS[data.projectType];
   const servicesHtml = data.services
-    .filter((s) => KNOWN_SERVICES.has(s))
     .map((s) => `<li style="margin-bottom:6px;font-size:14px;color:#2c2c2c;">${SERVICE_LABELS[s]}</li>`)
     .join("");
 
@@ -218,18 +165,18 @@ function buildOwnerEmailHtml(data: ContactPayload): string {
                     <table cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td style="padding:5px 0;font-size:13px;color:#6b6b6b;width:100px;vertical-align:top;">Name</td>
-                        <td style="padding:5px 0;font-size:14px;color:#2c2c2c;font-weight:600;">${data.name}</td>
+                        <td style="padding:5px 0;font-size:14px;color:#2c2c2c;font-weight:600;">${escapeHtml(data.name)}</td>
                       </tr>
                       <tr>
                         <td style="padding:5px 0;font-size:13px;color:#6b6b6b;vertical-align:top;">Email</td>
                         <td style="padding:5px 0;font-size:14px;color:#2c2c2c;">
-                          <a href="mailto:${data.email}" style="color:#143531;text-decoration:none;">${data.email}</a>
+                          <a href="mailto:${escapeHtml(data.email)}" style="color:#143531;text-decoration:none;">${escapeHtml(data.email)}</a>
                         </td>
                       </tr>
                       <tr>
                         <td style="padding:5px 0;font-size:13px;color:#6b6b6b;vertical-align:top;">Phone</td>
                         <td style="padding:5px 0;font-size:14px;color:#2c2c2c;">
-                          <a href="tel:${data.phone.replace(/\s/g, "")}" style="color:#143531;text-decoration:none;">${data.phone}</a>
+                          <a href="tel:+${normalizePhone(data.phone, data.country)}" style="color:#143531;text-decoration:none;">${escapeHtml(data.phone)}</a>
                         </td>
                       </tr>
                     </table>
@@ -275,108 +222,175 @@ function buildOwnerEmailHtml(data: ContactPayload): string {
 </html>`;
 }
 
-// ─── WhatsApp template ────────────────────────────────────────────────────────
+// ─── Owner WhatsApp notification ──────────────────────────────────────────────
+// WhatsApp only ever goes to the company's own number. Messaging the number a
+// visitor typed would let anyone send messages from the business account.
 
-function buildWhatsAppMessage(data: ContactPayload): string {
-  const country = COUNTRY_LABELS[data.country];
-  const projectType = PROJECT_TYPE_LABELS[data.projectType];
-  const servicesList = data.services
-    .filter((s) => KNOWN_SERVICES.has(s))
-    .map((s) => SERVICE_LABELS[s])
-    .join(", ");
-
+function buildOwnerWhatsAppMessage(data: ContactPayload): string {
+  const services = data.services.map((s) => SERVICE_LABELS[s]).join(", ");
   return (
-    `Hello ${data.name}! 👋\n\n` +
-    `Thank you for reaching out to *Eterna Builds*. We've received your enquiry and our team will be in touch with you very shortly.\n\n` +
-    `Here's a summary of what you submitted:\n` +
-    `• *Country:* ${country}\n` +
-    `• *Project Type:* ${projectType}\n` +
-    `• *Services Requested:* ${servicesList}\n\n` +
-    `We look forward to discussing your project and bringing your vision to life — on time, on budget, and beyond expectation.\n\n` +
-    `— The Eterna Builds Team\n` +
-    `📞 +961 3 665 002`
+    `New website enquiry\n\n` +
+    `Name: ${data.name}\n` +
+    `Phone: +${normalizePhone(data.phone, data.country)}\n` +
+    `Email: ${data.email}\n` +
+    `Country: ${COUNTRY_LABELS[data.country]}\n` +
+    `Project: ${PROJECT_TYPE_LABELS[data.projectType]}\n` +
+    `Services: ${services}`
   );
+}
+
+// ─── Abuse protection ─────────────────────────────────────────────────────────
+
+// Best-effort limit per IP. Serverless instances do not share memory, so this
+// slows a flood down rather than stopping it outright; Turnstile is the real gate.
+const RATE_LIMIT = { max: 8, windowMs: 10 * 60 * 1000 };
+const hits = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT.windowMs);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) {
+    for (const [key, times] of hits) {
+      if (times.every((t) => now - t >= RATE_LIMIT.windowMs)) hits.delete(key);
+    }
+  }
+  return recent.length > RATE_LIMIT.max;
+}
+
+function clientIp(req: NextRequest): string {
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+}
+
+// Browsers always send Origin on a cross-site POST; it must be this site.
+function isSameOrigin(req: NextRequest): boolean {
+  const origin = req.headers.get("origin");
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === req.headers.get("host");
+  } catch {
+    return false;
+  }
+}
+
+async function verifyTurnstile(token: unknown, ip: string): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return true; // not configured yet
+  if (typeof token !== "string" || !token || token.length > 2048) return false;
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+    });
+    const json = (await res.json()) as { success?: boolean };
+    return json.success === true;
+  } catch {
+    return false;
+  }
+}
+
+function error(message: string, status: number) {
+  return NextResponse.json({ error: message }, { status });
 }
 
 // ─── Route handler ────────────────────────────────────────────────────────────
 
-function getResend() {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) throw new Error("RESEND_API_KEY is not set");
-  return new Resend(key);
-}
+const FROM = "Eterna Builds <info@eterna-builds.com>";
+const CONTACT_DIRECTLY =
+  "Please try again, or contact us directly on +961 3 665 002 or info@eterna-builds.com.";
 
 export async function POST(req: NextRequest) {
-  let body: Partial<ContactPayload>;
+  if (!isSameOrigin(req)) return error("Forbidden.", 403);
+
+  const ip = clientIp(req);
+  if (isRateLimited(ip)) {
+    return error("Too many enquiries from this connection. Please try again later.", 429);
+  }
+
+  let body: Record<string, unknown>;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return error("Invalid request body.", 400);
   }
 
-  const validationError = validate(body);
-  if (validationError) {
-    return NextResponse.json({ error: validationError }, { status: 422 });
+  // Honeypot: a field hidden from people. Bots that fill it get a quiet "success".
+  if (body && typeof body === "object" && typeof body.website === "string" && body.website) {
+    return NextResponse.json({ success: true }, { status: 200 });
   }
 
-  const data = body as ContactPayload;
+  const parsed = parseContact(body);
+  if ("error" in parsed) return error(parsed.error, 422);
+  const data = parsed.data;
 
-  const resend = getResend();
+  if (!(await verifyTurnstile(body.turnstileToken, ip))) {
+    return error("Could not verify that you are human. Please try again.", 403);
+  }
 
-  // Build the list of sends — WhatsApp only runs if env vars are set
-  const sends: Promise<unknown>[] = [
-    // Confirmation email to the customer
-    resend.emails.send({
-      from: "Eterna Builds <info@eterna-builds.com>",
-      to: data.email,
-      subject: "We've received your enquiry — Eterna Builds",
-      html: buildEmailHtml(data),
-    }),
-    // Notification email to the business owner
-    resend.emails.send({
-      from: "Eterna Builds <info@eterna-builds.com>",
+  const apiKey = process.env.RESEND_API_KEY;
+  const ownerEmail = process.env.CONTACT_OWNER_EMAIL;
+  if (!apiKey || !ownerEmail) {
+    console.error("Contact form is not configured: set RESEND_API_KEY and CONTACT_OWNER_EMAIL.");
+    return error(`We could not send your enquiry. ${CONTACT_DIRECTLY}`, 503);
+  }
+  const resend = new Resend(apiKey);
+
+  // 1. The lead reaching the company is what matters: if it fails, the visitor
+  //    must know, and the lead is logged so it can be recovered from the logs.
+  let ownerOk = false;
+  try {
+    const result = await resend.emails.send({
+      from: FROM,
       replyTo: data.email,
-      to: "Mhmd_dandashli@hotmail.com",
+      to: ownerEmail,
       subject: `New Enquiry from ${data.name} — ${COUNTRY_LABELS[data.country]}`,
       html: buildOwnerEmailHtml(data),
-    }),
+    });
+    ownerOk = !result.error;
+    if (result.error) console.error("Owner email failed:", result.error);
+  } catch (err) {
+    console.error("Owner email failed:", err);
+  }
+  if (!ownerOk) {
+    console.error("Undelivered lead:", JSON.stringify(data));
+    return error(`We could not send your enquiry. ${CONTACT_DIRECTLY}`, 502);
+  }
+
+  // 2. Courtesy messages. Their failure does not lose the lead.
+  const extras: Promise<unknown>[] = [
+    resend.emails
+      .send({
+        from: FROM,
+        to: data.email,
+        subject: "We've received your enquiry — Eterna Builds",
+        html: buildEmailHtml(data),
+      })
+      .then((r) => {
+        if (r.error) console.warn("Confirmation email failed:", r.error);
+      }),
   ];
 
-  if (process.env.ULTRAMSG_INSTANCE_ID && process.env.ULTRAMSG_TOKEN) {
-    const normalizedPhone = normalizePhone(data.phone, data.country);
-    sends.push(
-      fetch(
-        `https://api.ultramsg.com/${process.env.ULTRAMSG_INSTANCE_ID}/messages/chat`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            token: process.env.ULTRAMSG_TOKEN,
-            to: normalizedPhone,
-            body: buildWhatsAppMessage(data),
-          }),
-        }
-      )
+  const { ULTRAMSG_INSTANCE_ID, ULTRAMSG_TOKEN, CONTACT_OWNER_WHATSAPP } = process.env;
+  if (ULTRAMSG_INSTANCE_ID && ULTRAMSG_TOKEN && CONTACT_OWNER_WHATSAPP) {
+    extras.push(
+      fetch(`https://api.ultramsg.com/${ULTRAMSG_INSTANCE_ID}/messages/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: ULTRAMSG_TOKEN,
+          to: CONTACT_OWNER_WHATSAPP,
+          body: buildOwnerWhatsAppMessage(data),
+        }),
+      }).then((r) => {
+        if (!r.ok) console.warn("Owner WhatsApp failed:", r.status);
+      })
     );
   }
 
-  const results = await Promise.allSettled(sends);
-
-  const emailResult = results[0];
-  const emailOk =
-    emailResult.status === "fulfilled" &&
-    !(emailResult.value as { error?: unknown }).error;
-
-  if (!emailOk) {
-    console.error("Email send failed:", emailResult);
-    return NextResponse.json(
-      { error: "Failed to send confirmation email. Please try again or contact us directly." },
-      { status: 500 }
-    );
-  }
-
-  if (results[1] && results[1].status === "rejected") {
-    console.warn("WhatsApp send failed:", results[1]);
+  const results = await Promise.allSettled(extras);
+  for (const r of results) {
+    if (r.status === "rejected") console.warn("Courtesy message failed:", r.reason);
   }
 
   return NextResponse.json({ success: true }, { status: 200 });

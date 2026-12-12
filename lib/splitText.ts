@@ -3,28 +3,54 @@
  * Replaces GSAP's paid SplitText plugin.
  */
 
+// Visually hidden but read by screen readers (aria-label is not allowed on
+// plain div/span elements, so the text itself is kept for them instead).
+const SR_ONLY: Partial<CSSStyleDeclaration> = {
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  padding: "0",
+  margin: "-1px",
+  overflow: "hidden",
+  clip: "rect(0, 0, 0, 0)",
+  whiteSpace: "nowrap",
+  border: "0",
+};
+
+/**
+ * Splits an element's text into one span per character for animation.
+ * Characters are grouped into unbreakable words with normal spaces between
+ * them, so lines only ever wrap between words, never in the middle of one.
+ */
 export function splitTextToChars(element: HTMLElement): HTMLSpanElement[] {
-  const text = element.textContent || "";
+  const text = (element.textContent || "").replace(/\s+/g, " ").trim();
   element.textContent = "";
-  element.setAttribute("aria-label", text);
+
+  const label = document.createElement("span");
+  label.textContent = text;
+  Object.assign(label.style, SR_ONLY);
+  element.appendChild(label);
+
+  const visual = document.createElement("span");
+  visual.setAttribute("aria-hidden", "true");
 
   const chars: HTMLSpanElement[] = [];
-
-  for (const char of text) {
-    const span = document.createElement("span");
-    span.style.display = "inline-block";
-    span.style.willChange = "transform, opacity";
-
-    if (char === " ") {
-      span.innerHTML = "&nbsp;";
-    } else {
+  text.split(" ").forEach((word, i) => {
+    if (i > 0) visual.appendChild(document.createTextNode(" "));
+    const wordSpan = document.createElement("span");
+    wordSpan.style.display = "inline-block";
+    wordSpan.style.whiteSpace = "nowrap";
+    for (const char of word) {
+      const span = document.createElement("span");
+      span.style.display = "inline-block";
+      span.style.willChange = "transform, opacity";
       span.textContent = char;
+      wordSpan.appendChild(span);
+      chars.push(span);
     }
-
-    span.setAttribute("aria-hidden", "true");
-    element.appendChild(span);
-    chars.push(span);
-  }
+    visual.appendChild(wordSpan);
+  });
+  element.appendChild(visual);
 
   return chars;
 }

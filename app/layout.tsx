@@ -18,16 +18,25 @@ export const metadata: Metadata = {
     "Interior design & architecture firm in Lebanon and Saudi Arabia. Driving bold construction projects to timeless spaces for modern living.",
 };
 
+const SKIP_INTRO_SCRIPT =
+  'try{if(sessionStorage.getItem("eb-preloader-seen"))document.documentElement.classList.add("eb-skip-intro")}catch(e){}';
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={poppins.variable}>
+    // The inline script adds a class to <html> before hydration, so React must
+    // not treat that as a mismatch.
+    <html lang="en" className={poppins.variable} suppressHydrationWarning>
+      <head>
+        {/* Skip the intro splash on repeat visits in the same session, before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: SKIP_INTRO_SCRIPT }} />
+      </head>
       <body className="antialiased">
         <Preloader />
-<FilmGrain />
+        <FilmGrain />
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>

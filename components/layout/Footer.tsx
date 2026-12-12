@@ -6,6 +6,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { BRAND } from "@/lib/constants";
 import { Facebook, Instagram, Linkedin } from "lucide-react";
 import Marquee from "@/components/ui/Marquee";
+import Turnstile, { turnstileEnabled } from "@/components/ui/Turnstile";
 
 const COUNTRIES = [
   { id: "lebanon", label: "Lebanon", flag: "🇱🇧" },
@@ -46,11 +47,14 @@ export default function Footer() {
     services: [],
   });
 
-  const [focused, setFocused] = useState<string | null>(null);
 
   type SubmitStatus = "idle" | "loading" | "success" | "error";
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
+  const [honeypot, setHoneypot] = useState("");
+  const [formTouched, setFormTouched] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,6 +72,13 @@ export default function Footer() {
       return;
     }
 
+    if (turnstileEnabled && !turnstileToken) {
+      setFormTouched(true);
+      setErrorMessage("Please complete the verification check above.");
+      setSubmitStatus("error");
+      return;
+    }
+
     setSubmitStatus("loading");
     setErrorMessage("");
 
@@ -75,10 +86,12 @@ export default function Footer() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, website: honeypot, turnstileToken }),
       });
 
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
+      // A verification token is single-use: get a fresh one for any retry.
+      setTurnstileReset((n) => n + 1);
 
       if (!res.ok) {
         setErrorMessage(json.error ?? "Something went wrong. Please try again.");
@@ -214,8 +227,24 @@ export default function Footer() {
         {/* â”€â”€ Form â”€â”€ */}
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col gap-6"
+          onFocusCapture={() => setFormTouched(true)}
+          className="relative flex flex-col gap-6"
         >
+          {/* Honeypot: hidden from people and screen readers; bots fill it in */}
+          <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+            <label>
+              Website
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </label>
+          </div>
+
           {/* Row 1 — Name / Email / Phone */}
           <div className="footer-row grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
             <div>
@@ -227,11 +256,8 @@ export default function Footer() {
                 placeholder="Your name"
                 autoComplete="name"
                 className={inputBase}
-                style={focused === "name" ? {} : {}}
                 value={form.name}
                 onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                onFocus={() => setFocused("name")}
-                onBlur={() => setFocused(null)}
               />
             </div>
             <div>
@@ -245,8 +271,6 @@ export default function Footer() {
                 className={inputBase}
                 value={form.email}
                 onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-                onFocus={() => setFocused("email")}
-                onBlur={() => setFocused(null)}
               />
             </div>
             <div>
@@ -260,8 +284,6 @@ export default function Footer() {
                 className={inputBase}
                 value={form.phone}
                 onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-                onFocus={() => setFocused("phone")}
-                onBlur={() => setFocused(null)}
               />
             </div>
           </div>
@@ -324,7 +346,7 @@ export default function Footer() {
                     className={`${pillBase} ${active ? pillActive : pillInactive}`}
                   >
                     {active && (
-                      <span className="mr-1 text-[9px] font-bold">âœ“</span>
+                      <span className="mr-1 text-[9px] font-bold">✓</span>
                     )}
                     {service.label}
                   </button>
@@ -332,6 +354,8 @@ export default function Footer() {
               })}
             </div>
           </div>
+
+          <Turnstile active={formTouched} resetKey={turnstileReset} onToken={setTurnstileToken} />
 
           {/* Row 4 — Submit */}
           <div className="footer-row flex items-center justify-end gap-4 pt-1">
