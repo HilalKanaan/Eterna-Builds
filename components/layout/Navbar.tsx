@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -107,14 +107,13 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
           <a
             href="#home"
             className="flex items-center gap-3"
-            data-hover
             onClick={(e) => {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
             <Image
-              src="/images/Logo copy.png"
+              src="/images/eterna-logo.png"
               alt={BRAND.name}
               width={373}
               height={321}
@@ -124,14 +123,12 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
           </a>
 
           {/* Desktop Links */}
-          <div className="hidden md:flex items-center gap-10">
+          <div className="hidden md:flex items-center gap-6 lg:gap-10">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="text-light-grey/70 hover:text-sage text-base font-medium tracking-[0.15em] uppercase font-heading transition-colors duration-300"
-                data-hover
-                data-cursor-text="Explore"
+                className="inline-flex items-center min-h-[44px] text-light-grey/70 hover:text-sage text-base font-medium tracking-[0.15em] uppercase font-heading transition-colors duration-300"
                 onClick={(e) => {
                   e.preventDefault();
                   handleNavClick(link.href);
@@ -144,9 +141,7 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
             {/* Download Company Profile CTA */}
             <a
               href="/eterna-builds-company-profile-2026.pdf"
-              className="inline-flex items-center gap-2 bg-sage hover:bg-light-grey text-deep-green font-heading font-semibold text-sm tracking-wider uppercase rounded-full px-5 py-2.5 transition-colors duration-300"
-              data-hover
-              data-cursor-text="View"
+              className="inline-flex items-center gap-2 whitespace-nowrap bg-sage hover:bg-light-grey text-deep-green font-heading font-semibold text-sm tracking-wider uppercase rounded-full px-5 py-2.5 min-h-[44px] transition-colors duration-300"
               onClick={(e) => { e.preventDefault(); onOpenProfile(); }}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
@@ -160,7 +155,6 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
           <button
             className="md:hidden flex flex-col items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] p-2.5"
             onClick={toggleMenu}
-            data-hover
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
@@ -197,7 +191,6 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
             <a
               href={link.href}
               className="menu-link block font-heading font-semibold text-light-grey text-5xl tracking-[0.15em] uppercase hover:text-sage transition-colors"
-              data-hover
               onClick={(e) => {
                 e.preventDefault();
                 handleNavClick(link.href);
@@ -213,7 +206,6 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
           <a
             href="/eterna-builds-company-profile-2026.pdf"
             className="menu-link inline-flex items-center gap-3 bg-sage hover:bg-light-grey text-deep-green font-heading font-semibold text-lg tracking-wider uppercase rounded-full px-8 py-3.5 transition-colors duration-300"
-            data-hover
             onClick={(e) => { e.preventDefault(); tlRef.current?.reverse(); setMenuOpen(false); onOpenProfile(); }}
           >
             <svg width="20" height="20" viewBox="0 0 16 16" fill="none" className="shrink-0">

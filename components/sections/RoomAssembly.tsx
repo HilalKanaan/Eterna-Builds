@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -216,7 +216,7 @@ export default function RoomAssembly() {
       </div>
 
       {/* Video Container */}
-      <div className="relative w-full aspect-video md:h-screen md:aspect-auto">
+      <div className="relative w-full aspect-video md:h-svh md:aspect-auto">
         <video
           ref={videoRef}
           className="absolute inset-0 w-full h-full object-cover"
@@ -228,8 +228,8 @@ export default function RoomAssembly() {
         />
 
         {/* Gradient overlays for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-deep-green/60 via-transparent to-deep-green/70 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-r from-deep-green/40 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 eb-scrim-room-v pointer-events-none" />
+        <div className="absolute inset-0 eb-scrim-room-h pointer-events-none" />
 
         {/* Phase Text Overlays */}
         <div className="hidden md:block absolute bottom-24 left-12 z-10">

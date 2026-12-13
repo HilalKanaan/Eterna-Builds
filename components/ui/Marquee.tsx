@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 
 interface MarqueeProps {
   text?: string;
@@ -21,7 +21,7 @@ export default function Marquee({
   useGSAP(() => {
     if (!trackRef.current || prefersReducedMotion()) return;
 
-    gsap.fromTo(
+    const tween = gsap.fromTo(
       trackRef.current,
       { xPercent: reverse ? -50 : 0 },
       {
@@ -29,8 +29,16 @@ export default function Marquee({
         duration: speed,
         ease: "none",
         repeat: -1,
+        paused: true,
       }
     );
+    // Only move while the marquee is on screen.
+    ScrollTrigger.create({
+      trigger: trackRef.current,
+      start: "top bottom",
+      end: "bottom top",
+      onToggle: (self) => (self.isActive ? tween.play() : tween.pause()),
+    });
   });
 
   const separator = (

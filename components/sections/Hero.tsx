@@ -1,10 +1,28 @@
-﻿"use client";
+"use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { splitTextToChars } from "@/lib/splitText";
 import HeroDistortion from "@/components/ui/HeroDistortion";
+
+// Whether to run the WebGL hover effect: desktop pointer, motion allowed, WebGL
+// available and a reasonably strong CPU. Checked once, read without re-rendering.
+let webglChoice: boolean | null = null;
+function wantsWebGL(): boolean {
+  if (webglChoice !== null) return webglChoice;
+  webglChoice = false;
+  if (window.matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) return webglChoice;
+  try {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+    webglChoice = !!gl && navigator.hardwareConcurrency >= 4;
+  } catch {
+    // No WebGL support
+  }
+  return webglChoice;
+}
+const noSubscribe = () => () => {};
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -15,22 +33,8 @@ export default function Hero() {
   const subtitleRef = useRef<HTMLSpanElement>(null);
   const locationRef = useRef<HTMLParagraphElement>(null);
   const scrollIndicatorRef = useRef<HTMLDivElement>(null);
-  const [supportsWebGL, setSupportsWebGL] = useState(false);
-
-  // Detect WebGL support on mount
-  useEffect(() => {
-    if (window.matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) return;
-    try {
-      const canvas = document.createElement("canvas");
-      const gl =
-        canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-      if (gl && navigator.hardwareConcurrency >= 4) {
-        setSupportsWebGL(true);
-      }
-    } catch {
-      // No WebGL support
-    }
-  }, []);
+  // false on the server and during hydration, then the real answer.
+  const supportsWebGL = useSyncExternalStore(noSubscribe, wantsWebGL, () => false);
 
   // Mouse parallax on background
   useEffect(() => {
@@ -91,7 +95,7 @@ export default function Hero() {
         }
         const tl = gsap.timeline();
 
-        // Image settle â€” GPU-composited scale, no opacity gap
+        // Image settle — GPU-composited scale, no opacity gap
         tl.to(bg, {
           scale: 1.1,
           duration: 1.6,
@@ -107,7 +111,7 @@ export default function Hero() {
           "-=0.6"
         );
 
-        // Character-level heading animation â€” Line 1
+        // Character-level heading animation — Line 1
         if (headingLine1Ref.current) {
           const chars1 = splitTextToChars(headingLine1Ref.current);
           tl.fromTo(
@@ -125,7 +129,7 @@ export default function Hero() {
           );
         }
 
-        // Character-level heading animation â€” Line 2
+        // Character-level heading animation — Line 2
         if (headingLine2Ref.current) {
           const chars2 = splitTextToChars(headingLine2Ref.current);
           tl.fromTo(
@@ -151,7 +155,7 @@ export default function Hero() {
           "-=0.5"
         );
 
-        // Scroll indicator â€” fade in, then set up fade-out on scroll after entrance completes
+        // Scroll indicator — fade in, then set up fade-out on scroll after entrance completes
         tl.fromTo(
           scrollIndicatorRef.current,
           { opacity: 0 },
@@ -220,11 +224,11 @@ export default function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative h-screen w-full overflow-hidden"
+      className="relative h-svh w-full overflow-hidden"
       id="home"
     >
       <div ref={overlayRef} className="relative h-full w-full" style={{ willChange: "transform, opacity" }}>
-        {/* Background â€” WebGL distortion or static fallback */}
+        {/* Background — WebGL distortion or static fallback */}
         <div ref={bgRef} className="absolute inset-0 scale-110">
           {/* Priority image always mounted for instant LCP; WebGL layer fades in on top */}
           <Image
@@ -242,7 +246,7 @@ export default function Hero() {
             />
           )}
           {/* Gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-b from-deep-green/50 via-deep-green/20 to-deep-green/60" />
+          <div className="absolute inset-0 eb-scrim-hero" />
           {/* Soft dark wash behind the centred text so the small lines stay readable on bright photos */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_40%_at_50%_50%,rgba(20,53,49,0.55),transparent_75%)]" />
         </div>
@@ -290,7 +294,7 @@ export default function Hero() {
         <div
           ref={scrollIndicatorRef}
           className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-5 opacity-0"
-          data-cursor-text="Scroll"
+         
         >
           {/* Glowing pill badge */}
           <div className="relative">
