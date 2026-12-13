@@ -97,7 +97,7 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
         <div className="flex items-center gap-4">
           {/* Download button */}
           <a
-            href="/company-profile.pdf"
+            href="/eterna-builds-company-profile-2026.pdf"
             download
             className="inline-flex items-center gap-2 bg-sage hover:bg-stone-white text-deep-green font-heading font-semibold text-sm tracking-wider uppercase rounded-full px-5 py-2.5 transition-colors duration-300"
             data-hover
@@ -128,7 +128,7 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
         {/* Desktop: PDF iframe */}
         {hasOpened && (
           <iframe
-            src="/company-profile.pdf"
+            src="/eterna-builds-company-profile-2026.pdf"
             className="hidden md:block w-full h-full"
             title={`${BRAND.name} Company Profile`}
           />
@@ -153,7 +153,7 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
             </p>
           </div>
           <a
-            href="/company-profile.pdf"
+            href="/eterna-builds-company-profile-2026.pdf"
             download
             className="inline-flex items-center gap-3 bg-sage hover:bg-stone-white text-deep-green font-heading font-semibold text-base tracking-wider uppercase rounded-full px-8 py-4 transition-colors duration-300"
           >
