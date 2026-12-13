@@ -38,14 +38,20 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: resolve(__dirname),
   },
+  async redirects() {
+    // Old links (and old cached pages) still reach the current profile.
+    return [{ source: "/company-profile.pdf", destination: "/eterna-builds-company-profile-2026.pdf", permanent: false }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
       { source: "/images/:path*", headers: [{ key: "Cache-Control", value: MEDIA_CACHE }] },
       { source: "/videos/:path*", headers: [{ key: "Cache-Control", value: MEDIA_CACHE }] },
       {
-        source: "/company-profile.pdf",
-        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=86400" }],
+        // The file name carries the year, so a new profile gets a new name and
+        // can be cached for a long time without anyone seeing an old copy.
+        source: "/eterna-builds-company-profile-:year.pdf",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, immutable" }],
       },
     ];
   },

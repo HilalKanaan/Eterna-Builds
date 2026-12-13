@@ -143,7 +143,7 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
 
             {/* Download Company Profile CTA */}
             <a
-              href="/company-profile.pdf"
+              href="/eterna-builds-company-profile-2026.pdf"
               className="inline-flex items-center gap-2 bg-sage hover:bg-light-grey text-deep-green font-heading font-semibold text-sm tracking-wider uppercase rounded-full px-5 py-2.5 transition-colors duration-300"
               data-hover
               data-cursor-text="View"
@@ -211,7 +211,7 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
         {/* Download Company Profile CTA */}
         <div className="overflow-hidden mt-4">
           <a
-            href="/company-profile.pdf"
+            href="/eterna-builds-company-profile-2026.pdf"
             className="menu-link inline-flex items-center gap-3 bg-sage hover:bg-light-grey text-deep-green font-heading font-semibold text-lg tracking-wider uppercase rounded-full px-8 py-3.5 transition-colors duration-300"
             data-hover
             onClick={(e) => { e.preventDefault(); tlRef.current?.reverse(); setMenuOpen(false); onOpenProfile(); }}
