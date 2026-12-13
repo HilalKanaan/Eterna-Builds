@@ -12,6 +12,7 @@ interface CompanyProfileModalProps {
 
 export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   // The 4 MB PDF is fetched only once someone opens the profile, then kept so
   // reopening is instant.
@@ -35,13 +36,38 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
     }
   }, [isOpen]);
 
+  // While open: Escape closes, Tab stays inside the dialog, and focus goes
+  // to the close button; on close, focus returns to what opened it.
   useEffect(() => {
     if (!isOpen) return;
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab" || !overlayRef.current) return;
+      const focusable = overlayRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
+      );
+      const visible = [...focusable].filter((el) => el.offsetParent !== null);
+      if (visible.length === 0) return;
+      const first = visible[0];
+      const last = visible[visible.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      opener?.focus?.();
+    };
   }, [isOpen, onClose]);
 
   return (
@@ -49,6 +75,9 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
       ref={overlayRef}
       className="fixed inset-0 z-[9996] flex flex-col bg-deep-green"
       inert={!isOpen}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="company-profile-title"
       style={{
         clipPath: "inset(0% 0% 100% 0%)",
         pointerEvents: isOpen ? "auto" : "none",
@@ -60,7 +89,7 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
           <span className="text-xs tracking-[0.35em] uppercase text-sage font-heading">
             Eterna Builds
           </span>
-          <h2 className="font-heading font-bold text-light-grey text-xl md:text-2xl tracking-[0.1em] uppercase mt-0.5">
+          <h2 id="company-profile-title" className="font-heading font-bold text-light-grey text-xl md:text-2xl tracking-[0.1em] uppercase mt-0.5">
             Company Profile
           </h2>
         </div>
@@ -81,10 +110,11 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
 
           {/* Close button */}
           <button
+            ref={closeRef}
             onClick={onClose}
-            className="text-light-grey/60 hover:text-light-grey transition-colors duration-200 p-1"
+            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-light-grey/70 hover:text-light-grey transition-colors duration-200 p-2.5"
             data-hover
-            aria-label="Close"
+            aria-label="Close company profile"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
               <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>

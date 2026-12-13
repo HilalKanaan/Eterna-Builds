@@ -2,10 +2,12 @@
 
 import { ReactNode, useEffect } from "react";
 import Lenis from "lenis";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
+    // Smooth (inertial) scrolling is motion too: native scrolling for those who ask for less.
+    if (prefersReducedMotion()) return;
     const lenis = new Lenis({
       lerp: 0.1,
       smoothWheel: true,

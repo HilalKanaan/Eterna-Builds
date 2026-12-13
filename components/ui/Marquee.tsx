@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 
 interface MarqueeProps {
   text?: string;
@@ -19,7 +19,7 @@ export default function Marquee({
   const trackRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
-    if (!trackRef.current) return;
+    if (!trackRef.current || prefersReducedMotion()) return;
 
     gsap.fromTo(
       trackRef.current,
