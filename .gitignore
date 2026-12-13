@@ -51,3 +51,4 @@ next-env.d.ts
 /brand-assets/
 /Logo.png
 /*.pdf
+!.env.example

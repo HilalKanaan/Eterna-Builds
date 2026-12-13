@@ -18,25 +18,38 @@ export default function RoomAssembly() {
   const progressNumberRef = useRef<HTMLSpanElement>(null);
   const overlayRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Fetch the full video only once the section approaches the viewport,
-  // so it never competes with above-the-fold content on initial load.
+  // Fetch the 6 MB video only after the page has finished loading and the
+  // section is within one screen of the viewport, so it never competes with
+  // the first view. The poster image shows until then.
   useEffect(() => {
     const video = videoRef.current;
     const section = sectionRef.current;
     if (!video || !section) return;
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          video.preload = "auto";
-          video.load();
-          io.disconnect();
-        }
-      },
-      { rootMargin: "200% 0px" }
-    );
-    io.observe(section);
-    return () => io.disconnect();
+    let io: IntersectionObserver | null = null;
+    const watch = () => {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting) {
+            video.preload = "auto";
+            video.load();
+            io?.disconnect();
+          }
+        },
+        { rootMargin: "100% 0px" }
+      );
+      io.observe(section);
+    };
+
+    if (document.readyState === "complete") {
+      watch();
+    } else {
+      window.addEventListener("load", watch, { once: true });
+    }
+    return () => {
+      window.removeEventListener("load", watch);
+      io?.disconnect();
+    };
   }, []);
 
   useGSAP(
@@ -163,9 +176,10 @@ export default function RoomAssembly() {
           trigger: section,
           start: "top 80%",
           end: "bottom 20%",
-          onEnter: () => video.play(),
+          // play() rejects if a pause interrupts it; that is expected here.
+          onEnter: () => void video.play().catch(() => {}),
           onLeave: () => video.pause(),
-          onEnterBack: () => video.play(),
+          onEnterBack: () => void video.play().catch(() => {}),
           onLeaveBack: () => video.pause(),
         });
       });
@@ -206,7 +220,7 @@ export default function RoomAssembly() {
           poster="/videos/room-assembly-poster.webp"
           muted
           playsInline
-          preload="metadata"
+          preload="none"
           onLoadedMetadata={() => ScrollTrigger.refresh()}
         />
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { BRAND } from "@/lib/constants";
@@ -13,6 +13,10 @@ interface CompanyProfileModalProps {
 export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
+  // The 4 MB PDF is fetched only once someone opens the profile, then kept so
+  // reopening is instant.
+  const [hasOpened, setHasOpened] = useState(false);
+  if (isOpen && !hasOpened) setHasOpened(true);
 
   useGSAP(() => {
     tlRef.current = gsap.timeline({ paused: true })
@@ -32,17 +36,19 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
   }, [isOpen]);
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleEsc);
     return () => window.removeEventListener("keydown", handleEsc);
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
   return (
     <div
       ref={overlayRef}
       className="fixed inset-0 z-[9996] flex flex-col bg-deep-green"
+      inert={!isOpen}
       style={{
         clipPath: "inset(0% 0% 100% 0%)",
         pointerEvents: isOpen ? "auto" : "none",
@@ -90,11 +96,13 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
       {/* Body */}
       <div className="flex-1 overflow-hidden flex flex-col items-center justify-center">
         {/* Desktop: PDF iframe */}
-        <iframe
-          src="/company-profile.pdf"
-          className="hidden md:block w-full h-full"
-          title={`${BRAND.name} Company Profile`}
-        />
+        {hasOpened && (
+          <iframe
+            src="/company-profile.pdf"
+            className="hidden md:block w-full h-full"
+            title={`${BRAND.name} Company Profile`}
+          />
+        )}
 
         {/* Mobile: download CTA */}
         <div className="flex md:hidden flex-col items-center justify-center gap-8 px-8 text-center h-full">

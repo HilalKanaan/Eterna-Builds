@@ -62,10 +62,33 @@ export default function Hero() {
       // The retracting preloader curtain is itself the reveal, so the image must
       // already be opaque behind it — fading it in from 0 leaves a visible gap
       // where the page background shows through. Only the scale settles.
-      gsap.set(bg, { scale: 1.3, willChange: "transform" });
+      const introWindow = window as Window & { __ebIntroLate?: boolean };
+      const isLate = () => introWindow.__ebIntroLate === true;
+
+      // When the page hydrates long after the splash has gone, the hero has
+      // already been on screen as plain HTML: skip the entrance, show it as is.
+      if (!isLate()) gsap.set(bg, { scale: 1.3, willChange: "transform" });
+
+      const showScrollIndicator = () => {
+        gsap.set(scrollIndicatorRef.current, { opacity: 1 });
+        gsap.to(scrollIndicatorRef.current, {
+          opacity: 0,
+          y: 20,
+          scrollTrigger: {
+            trigger: section,
+            start: "2% top",
+            end: "15% top",
+            scrub: true,
+          },
+        });
+      };
 
       // Wait for preloader to finish
       const runAnimations = () => {
+        if (isLate()) {
+          showScrollIndicator();
+          return;
+        }
         const tl = gsap.timeline();
 
         // Image settle â€” GPU-composited scale, no opacity gap
@@ -135,18 +158,7 @@ export default function Hero() {
           {
             opacity: 1,
             duration: 0.6,
-            onComplete: () => {
-              gsap.to(scrollIndicatorRef.current, {
-                opacity: 0,
-                y: 20,
-                scrollTrigger: {
-                  trigger: section,
-                  start: "2% top",
-                  end: "15% top",
-                  scrub: true,
-                },
-              });
-            },
+            onComplete: showScrollIndicator,
           },
           "-=0.3"
         );
