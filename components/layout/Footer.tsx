@@ -139,15 +139,15 @@ export default function Footer() {
 
   /* â”€â”€ Styling helpers â”€â”€ */
   const inputBase =
-    "w-full bg-transparent border-b border-light-grey/15 pb-2.5 pt-0.5 text-sm text-light-grey placeholder-light-grey/25 font-body outline-none transition-colors duration-300 focus:border-sage";
+    "w-full bg-transparent border-b border-light-grey/15 py-3 min-h-[44px] text-sm text-light-grey placeholder-light-grey/45 font-body outline-none transition-colors duration-300 focus:border-sage";
 
   const pillBase =
-    "px-3.5 py-1.5 rounded-full border text-xs font-heading font-medium tracking-wide transition-all duration-300 cursor-pointer select-none whitespace-nowrap";
+    "inline-flex items-center min-h-[44px] px-4 py-2 rounded-full border text-xs font-heading font-medium tracking-wide transition-all duration-300 cursor-pointer select-none whitespace-nowrap";
 
   const pillInactive =
-    "border-light-grey/20 text-light-grey/50 hover:border-sage/50 hover:text-light-grey";
+    "border-light-grey/30 text-light-grey/75 hover:border-sage/50 hover:text-light-grey";
 
-  const pillActive = "bg-sage border-sage text-light-grey";
+  const pillActive = "bg-sage border-sage text-deep-green font-semibold";
 
   return (
     <footer
@@ -191,7 +191,7 @@ export default function Footer() {
               <span className="italic text-sage">Project</span>
             </h2>
           </div>
-          <p className="text-light-grey/40 text-sm max-w-xs text-right hidden sm:block">
+          <p className="text-light-grey/70 text-sm max-w-xs text-right hidden sm:block">
             Share your vision — we&apos;ll get back to you shortly.
           </p>
         </div>
@@ -199,24 +199,24 @@ export default function Footer() {
         {/* â”€â”€ Phone numbers â”€â”€ */}
         <div className="footer-row flex flex-wrap gap-x-10 gap-y-3 mb-10">
           <div>
-            <p className="text-[9px] tracking-[0.3em] uppercase text-sage font-heading mb-1">
+            <p className="text-[11px] tracking-[0.3em] uppercase text-sage font-heading">
               Lebanon
             </p>
             <a
               href={`tel:${BRAND.contact.lebanon.phone.replace(/\s/g, "")}`}
-              className="text-light-grey/50 hover:text-light-grey text-sm font-light transition-colors duration-300"
+              className="inline-block py-2.5 text-light-grey/75 hover:text-light-grey text-sm font-light transition-colors duration-300"
               data-hover
             >
               {BRAND.contact.lebanon.phone}
             </a>
           </div>
           <div>
-            <p className="text-[9px] tracking-[0.3em] uppercase text-sage font-heading mb-1">
+            <p className="text-[11px] tracking-[0.3em] uppercase text-sage font-heading">
               Saudi Arabia
             </p>
             <a
               href={`tel:${BRAND.contact.saudi.phone.replace(/\s/g, "")}`}
-              className="text-light-grey/50 hover:text-light-grey text-sm font-light transition-colors duration-300"
+              className="inline-block py-2.5 text-light-grey/75 hover:text-light-grey text-sm font-light transition-colors duration-300"
               data-hover
             >
               {BRAND.contact.saudi.phone}
@@ -248,39 +248,42 @@ export default function Footer() {
           {/* Row 1 — Name / Email / Phone */}
           <div className="footer-row grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
             <div>
-              <label className="text-[9px] tracking-[0.3em] uppercase font-heading text-light-grey/35 block mb-2">
+              <label htmlFor="contact-name" className="text-[11px] tracking-[0.3em] uppercase font-heading text-light-grey/70 block mb-2">
                 Full Name
               </label>
               <input
                 type="text"
                 placeholder="Your name"
                 autoComplete="name"
+                id="contact-name"
                 className={inputBase}
                 value={form.name}
                 onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
               />
             </div>
             <div>
-              <label className="text-[9px] tracking-[0.3em] uppercase font-heading text-light-grey/35 block mb-2">
+              <label htmlFor="contact-email" className="text-[11px] tracking-[0.3em] uppercase font-heading text-light-grey/70 block mb-2">
                 Email Address
               </label>
               <input
                 type="email"
                 placeholder="your@email.com"
                 autoComplete="email"
+                id="contact-email"
                 className={inputBase}
                 value={form.email}
                 onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
               />
             </div>
             <div>
-              <label className="text-[9px] tracking-[0.3em] uppercase font-heading text-light-grey/35 block mb-2">
+              <label htmlFor="contact-phone" className="text-[11px] tracking-[0.3em] uppercase font-heading text-light-grey/70 block mb-2">
                 Phone Number
               </label>
               <input
                 type="tel"
                 placeholder="+961 / +966"
                 autoComplete="tel"
+                id="contact-phone"
                 className={inputBase}
                 value={form.phone}
                 onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
@@ -291,33 +294,35 @@ export default function Footer() {
           {/* Row 2 — Country + Project Type */}
           <div className="footer-row grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
             <div>
-              <label className="text-[9px] tracking-[0.3em] uppercase font-heading text-light-grey/35 block mb-3">
+              <p id="label-country" className="text-[11px] tracking-[0.3em] uppercase font-heading text-light-grey/70 block mb-3">
                 Country
-              </label>
-              <div className="flex flex-wrap gap-2">
+              </p>
+              <div role="group" aria-labelledby="label-country" className="flex flex-wrap gap-2">
                 {COUNTRIES.map((c) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => setForm((p) => ({ ...p, country: c.id }))}
+                    aria-pressed={form.country === c.id}
                     className={`${pillBase} ${form.country === c.id ? pillActive : pillInactive}`}
                   >
-                    <span className="mr-1">{c.flag}</span>
+                    <span aria-hidden="true" className="mr-1">{c.flag}</span>
                     {c.label}
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <label className="text-[9px] tracking-[0.3em] uppercase font-heading text-light-grey/35 block mb-3">
+              <p id="label-project-type" className="text-[11px] tracking-[0.3em] uppercase font-heading text-light-grey/70 block mb-3">
                 Type of Project
-              </label>
-              <div className="flex flex-wrap gap-2">
+              </p>
+              <div role="group" aria-labelledby="label-project-type" className="flex flex-wrap gap-2">
                 {PROJECT_TYPES.map((type) => (
                   <button
                     key={type.id}
                     type="button"
                     onClick={() => setForm((p) => ({ ...p, projectType: type.id }))}
+                    aria-pressed={form.projectType === type.id}
                     className={`${pillBase} ${form.projectType === type.id ? pillActive : pillInactive}`}
                   >
                     {type.label}
@@ -329,13 +334,13 @@ export default function Footer() {
 
           {/* Row 3 — Services multi-select */}
           <div className="footer-row">
-            <label className="text-[9px] tracking-[0.3em] uppercase font-heading text-light-grey/35 block mb-3">
+            <p id="label-services" className="text-[11px] tracking-[0.3em] uppercase font-heading text-light-grey/70 block mb-3">
               Services Required{" "}
-              <span className="text-light-grey/20 normal-case tracking-normal font-body">
+              <span className="text-light-grey/60 normal-case tracking-normal font-body">
                 — select all that apply
               </span>
-            </label>
-            <div className="flex flex-wrap gap-2">
+            </p>
+            <div role="group" aria-labelledby="label-services" className="flex flex-wrap gap-2">
               {SERVICES.map((service) => {
                 const active = form.services.includes(service.id);
                 return (
@@ -343,10 +348,11 @@ export default function Footer() {
                     key={service.id}
                     type="button"
                     onClick={() => toggleService(service.id)}
+                    aria-pressed={active}
                     className={`${pillBase} ${active ? pillActive : pillInactive}`}
                   >
                     {active && (
-                      <span className="mr-1 text-[9px] font-bold">✓</span>
+                      <span aria-hidden="true" className="mr-1 text-[9px] font-bold">✓</span>
                     )}
                     {service.label}
                   </button>
@@ -372,7 +378,7 @@ export default function Footer() {
             <button
               type="submit"
               disabled={submitStatus === "loading" || submitStatus === "success"}
-              className="group inline-flex items-center gap-2.5 px-8 py-3 bg-sage hover:bg-deep-green text-light-grey font-heading font-semibold text-xs tracking-[0.2em] uppercase rounded-full transition-all duration-300 border border-sage hover:border-light-grey/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-sage disabled:hover:border-sage"
+              className="group inline-flex items-center gap-2.5 px-8 py-3.5 min-h-[44px] bg-sage hover:bg-light-grey text-deep-green font-heading font-semibold text-xs tracking-[0.2em] uppercase rounded-full transition-all duration-300 border border-sage hover:border-light-grey/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-sage disabled:hover:border-sage"
               data-hover
               data-cursor-text="Send"
             >
@@ -411,12 +417,12 @@ export default function Footer() {
             className="h-8 w-auto"
             style={{ filter: "brightness(0) invert(1)" }}
           />
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-1">
             <a
               href={BRAND.contact.facebook}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-light-grey/40 hover:text-sage transition-colors duration-300"
+              className="inline-flex items-center justify-center p-3.5 text-light-grey/70 hover:text-sage transition-colors duration-300"
               data-hover
               aria-label="Facebook"
             >
@@ -426,7 +432,7 @@ export default function Footer() {
               href={BRAND.contact.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-light-grey/40 hover:text-sage transition-colors duration-300"
+              className="inline-flex items-center justify-center p-3.5 text-light-grey/70 hover:text-sage transition-colors duration-300"
               data-hover
               aria-label="Instagram"
             >
@@ -436,14 +442,14 @@ export default function Footer() {
               href={BRAND.contact.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-light-grey/40 hover:text-sage transition-colors duration-300"
+              className="inline-flex items-center justify-center p-3.5 text-light-grey/70 hover:text-sage transition-colors duration-300"
               data-hover
               aria-label="LinkedIn"
             >
               <Linkedin className="w-4 h-4" />
             </a>
           </div>
-          <span className="text-light-grey/25 text-xs tracking-wider">
+          <span className="text-light-grey/60 text-xs tracking-wider">
             &copy; {new Date().getFullYear()} Eterna Builds. All rights reserved.
           </span>
         </div>

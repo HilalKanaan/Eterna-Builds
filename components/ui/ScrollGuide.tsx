@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useRef, useEffect } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 
 export default function ScrollGuide() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -22,8 +22,8 @@ export default function ScrollGuide() {
     window.addEventListener("preloaderComplete", show);
     const fallback = setTimeout(show, 6000);
 
-    // Bounce the arrow forever
-    gsap.to(arrow, {
+    // Bounce the arrow forever (not for visitors who ask for less motion)
+    if (!prefersReducedMotion()) gsap.to(arrow, {
       y: 6,
       duration: 0.8,
       ease: "power1.inOut",

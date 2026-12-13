@@ -19,7 +19,7 @@ export default function Hero() {
 
   // Detect WebGL support on mount
   useEffect(() => {
-    if (window.matchMedia("(hover: none)").matches) return;
+    if (window.matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) return;
     try {
       const canvas = document.createElement("canvas");
       const gl =
@@ -34,7 +34,7 @@ export default function Hero() {
 
   // Mouse parallax on background
   useEffect(() => {
-    if (window.matchMedia("(hover: none)").matches) return;
+    if (window.matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) return;
 
     const bg = bgRef.current;
     if (!bg) return;
@@ -243,6 +243,8 @@ export default function Hero() {
           )}
           {/* Gradient overlay */}
           <div className="absolute inset-0 bg-gradient-to-b from-deep-green/50 via-deep-green/20 to-deep-green/60" />
+          {/* Soft dark wash behind the centred text so the small lines stay readable on bright photos */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_40%_at_50%_50%,rgba(20,53,49,0.55),transparent_75%)]" />
         </div>
 
         {/* Content */}
@@ -251,7 +253,7 @@ export default function Hero() {
           <div className="overflow-hidden mb-6">
             <span
               ref={subtitleRef}
-              className="inline-block text-sm tracking-[0.35em] uppercase text-sage font-heading"
+              className="inline-block text-sm font-semibold tracking-[0.35em] uppercase text-sage font-heading [text-shadow:0_1px_12px_rgba(20,53,49,0.9)]"
             >
               Interior Design & Architecture
             </span>
@@ -278,7 +280,7 @@ export default function Hero() {
           {/* Location */}
           <p
             ref={locationRef}
-            className="mt-8 text-light-grey/60 text-sm tracking-[0.25em] uppercase font-heading"
+            className="mt-8 text-light-grey/90 text-sm font-medium tracking-[0.25em] uppercase font-heading [text-shadow:0_1px_12px_rgba(20,53,49,0.9)]"
           >
             Lebanon &mdash; Saudi Arabia
           </p>

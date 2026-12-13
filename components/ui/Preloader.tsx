@@ -37,9 +37,9 @@ export default function Preloader() {
       // Storage can be blocked; the splash then simply plays again next visit.
     }
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const skipped =
-      document.documentElement.classList.contains("eb-skip-intro") ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.documentElement.classList.contains("eb-skip-intro") || reducedMotion;
 
     // The CSS animation started at first paint, so time everything from there.
     const firstPaint = performance.getEntriesByType("paint")[0]?.startTime ?? 0;
@@ -49,7 +49,7 @@ export default function Preloader() {
 
     // If the page became interactive well after the splash had gone, the hero
     // has already been on screen: replaying its entrance would make it flash.
-    w.__ebIntroLate = skipped ? elapsed > 400 : elapsed > DONE_AT_MS + 150;
+    w.__ebIntroLate = reducedMotion || (skipped ? elapsed > 400 : elapsed > DONE_AT_MS + 150);
 
     const reveal = setTimeout(() => {
       w.__ebPreloaderDone = true;

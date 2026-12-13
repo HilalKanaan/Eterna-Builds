@@ -18,7 +18,7 @@ export default function RoomAssembly() {
   const progressNumberRef = useRef<HTMLSpanElement>(null);
   const overlayRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Fetch the 6 MB video only after the page has finished loading and the
+  // Fetch the video only after the page has finished loading and the
   // section is within one screen of the viewport, so it never competes with
   // the first view. The poster image shows until then.
   useEffect(() => {
@@ -31,6 +31,10 @@ export default function RoomAssembly() {
       io = new IntersectionObserver(
         (entries) => {
           if (entries[0].isIntersecting) {
+            // Phones get a 0.5 MB encode; desktop needs dense keyframes for scrubbing.
+            video.src = window.matchMedia("(max-width: 767px)").matches
+              ? "/videos/room-assembly-mobile.mp4"
+              : "/videos/room-assembly-web.mp4";
             video.preload = "auto";
             video.load();
             io?.disconnect();
@@ -216,7 +220,6 @@ export default function RoomAssembly() {
         <video
           ref={videoRef}
           className="absolute inset-0 w-full h-full object-cover"
-          src="/videos/room-assembly-web.mp4"
           poster="/videos/room-assembly-poster.webp"
           muted
           playsInline

@@ -11,7 +11,9 @@
   --color-charcoal: #1a1a1a;
 
   /* Typography */
-  --font-heading: "Bahnschrift", "DIN Alternate", "Franklin Gothic Medium", sans-serif-condensed, sans-serif;
+  /* Barlow is self-hosted by next/font (see app/layout.tsx), so every device
+     shows the same DIN-style heading font. Bahnschrift existed only on Windows. */
+  --font-heading: var(--font-barlow), "Bahnschrift", "DIN Alternate", sans-serif;
   --font-body: var(--font-poppins), "Poppins", sans-serif;
 }
 
@@ -199,6 +201,21 @@ h6 {
 
 @media (prefers-reduced-motion: reduce) {
   #eb-preloader {
+    display: none;
+  }
+}
+
+/* ─── Reduced motion ────────────────────────────────────────────────────────
+   Visitors who ask their system for less motion get a still page. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .film-grain {
     display: none;
   }
 }

@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { BRAND } from "@/lib/constants";
@@ -63,6 +63,19 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
         "-=0.2"
       );
   });
+
+  // Escape closes the mobile menu
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        tlRef.current?.reverse();
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   const toggleMenu = () => {
     if (menuOpen) {
@@ -130,8 +143,8 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
 
             {/* Download Company Profile CTA */}
             <a
-              href="#"
-              className="inline-flex items-center gap-2 bg-sage hover:bg-deep-green text-light-grey font-heading font-semibold text-sm tracking-wider uppercase rounded-full px-5 py-2.5 transition-colors duration-300"
+              href="/company-profile.pdf"
+              className="inline-flex items-center gap-2 bg-sage hover:bg-light-grey text-deep-green font-heading font-semibold text-sm tracking-wider uppercase rounded-full px-5 py-2.5 transition-colors duration-300"
               data-hover
               data-cursor-text="View"
               onClick={(e) => { e.preventDefault(); onOpenProfile(); }}
@@ -145,10 +158,12 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
 
           {/* Hamburger */}
           <button
-            className="md:hidden flex flex-col gap-1.5 p-2"
+            className="md:hidden flex flex-col items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] p-2.5"
             onClick={toggleMenu}
             data-hover
-            aria-label="Toggle menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
           >
             <span
               className={`block w-6 h-[2px] bg-light-grey transition-transform duration-300 ${
@@ -172,6 +187,8 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
       {/* Mobile Menu Overlay */}
       <div
         ref={menuRef}
+        id="mobile-menu"
+        inert={!menuOpen}
         className="fixed inset-0 z-40 bg-deep-green flex flex-col items-center justify-center gap-8"
         style={{ clipPath: "inset(0% 0% 100% 0%)" }}
       >
@@ -194,8 +211,8 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
         {/* Download Company Profile CTA */}
         <div className="overflow-hidden mt-4">
           <a
-            href="#"
-            className="menu-link inline-flex items-center gap-3 bg-sage hover:bg-deep-green text-light-grey font-heading font-semibold text-lg tracking-wider uppercase rounded-full px-8 py-3.5 transition-colors duration-300"
+            href="/company-profile.pdf"
+            className="menu-link inline-flex items-center gap-3 bg-sage hover:bg-light-grey text-deep-green font-heading font-semibold text-lg tracking-wider uppercase rounded-full px-8 py-3.5 transition-colors duration-300"
             data-hover
             onClick={(e) => { e.preventDefault(); tlRef.current?.reverse(); setMenuOpen(false); onOpenProfile(); }}
           >
