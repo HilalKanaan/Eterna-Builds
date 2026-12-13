@@ -52,3 +52,6 @@ next-env.d.ts
 /Logo.png
 /*.pdf
 !.env.example
+
+# device check screenshots and reports (npm run check:devices)
+/device-check/

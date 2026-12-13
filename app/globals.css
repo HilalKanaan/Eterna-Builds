@@ -112,6 +112,13 @@ h6 {
   animation: grain 0.8s steps(6) infinite;
 }
 
+/* Phones and tablets: no grain (a full-screen animated layer costs battery) */
+@media (max-width: 1023px), (hover: none) {
+  .film-grain {
+    display: none;
+  }
+}
+
 @keyframes grain {
   0%, 100% { transform: translate(0, 0); }
   16% { transform: translate(-60px, -40px); }
@@ -218,4 +225,61 @@ h6 {
   .film-grain {
     display: none;
   }
+}
+
+/* ─── Eased gradients ──────────────────────────────────────────────────────
+   Two-stop gradients fade at a constant rate and leave a visible band where
+   they start; these follow an ease curve instead. */
+.eb-scrim-hero {
+  background: linear-gradient(to bottom, rgba(20, 53, 49, 0.5) 0%, rgba(20, 53, 49, 0.44) 12%, rgba(20, 53, 49, 0.33) 28%, rgba(20, 53, 49, 0.23) 42%, rgba(20, 53, 49, 0.2) 50%, rgba(20, 53, 49, 0.24) 60%, rgba(20, 53, 49, 0.36) 74%, rgba(20, 53, 49, 0.52) 88%, rgba(20, 53, 49, 0.6) 100%);
+}
+.eb-scrim-card-forest {
+  background: linear-gradient(to bottom, rgba(20, 53, 49, 0.1) 0%, rgba(20, 53, 49, 0.14) 20%, rgba(20, 53, 49, 0.25) 35%, rgba(20, 53, 49, 0.45) 50%, rgba(20, 53, 49, 0.65) 64%, rgba(20, 53, 49, 0.83) 78%, rgba(20, 53, 49, 0.95) 90%, rgba(20, 53, 49, 1) 100%);
+}
+.eb-scrim-card-dark {
+  background: linear-gradient(to bottom, rgba(26, 26, 26, 0.1) 0%, rgba(26, 26, 26, 0.14) 20%, rgba(26, 26, 26, 0.25) 35%, rgba(26, 26, 26, 0.45) 50%, rgba(26, 26, 26, 0.65) 64%, rgba(26, 26, 26, 0.83) 78%, rgba(26, 26, 26, 0.95) 90%, rgba(26, 26, 26, 1) 100%);
+}
+.eb-scrim-room-v {
+  background: linear-gradient(to bottom, rgba(20, 53, 49, 0.6) 0%, rgba(20, 53, 49, 0.5) 10%, rgba(20, 53, 49, 0.3) 22%, rgba(20, 53, 49, 0.11) 36%, rgba(20, 53, 49, 0) 50%, rgba(20, 53, 49, 0.13) 64%, rgba(20, 53, 49, 0.36) 78%, rgba(20, 53, 49, 0.57) 90%, rgba(20, 53, 49, 0.7) 100%);
+}
+.eb-scrim-room-h {
+  background: linear-gradient(to right, rgba(20, 53, 49, 0.4) 0%, rgba(20, 53, 49, 0.3) 12%, rgba(20, 53, 49, 0.16) 25%, rgba(20, 53, 49, 0.05) 38%, rgba(20, 53, 49, 0) 50%);
+}
+
+/* ─── Keyboard focus ───────────────────────────────────────────────────────
+   One clear ring for keyboard users; mouse and touch clicks don't show it. */
+:focus-visible {
+  outline: 2px solid #85bb9c; /* sage */
+  outline-offset: 3px;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: none; /* the field's underline turns sage instead */
+}
+
+/* ─── Contact form feedback ────────────────────────────────────────────────── */
+@keyframes eb-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.eb-shake {
+  animation: eb-shake 0.4s ease-in-out;
+}
+@keyframes eb-spin {
+  to { transform: rotate(360deg); }
+}
+.eb-spin {
+  animation: eb-spin 0.8s linear infinite;
+}
+@keyframes eb-check-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.eb-check-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: eb-check-draw 0.35s ease-out;
 }

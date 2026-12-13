@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Device check (phones, tablets, desktops; large text; reduced motion)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          BASE_URL: http://localhost:3000
+        run: |
+          npm start &
+          npx --yes wait-on@8 --timeout 60000 http://localhost:3000
+          npm run check:devices
+
+      - name: Upload device-check screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-check
+          path: device-check/
+          retention-days: 14

@@ -34,6 +34,8 @@ export default function FilmGrain() {
   useEffect(() => {
     const el = grainRef.current;
     if (!el) return;
+    // Phones and tablets skip the grain: a full-screen animated layer costs battery.
+    if (window.matchMedia("(max-width: 1023px), (hover: none)").matches) return;
 
     const noiseURI = generateNoiseDataURI();
     el.style.backgroundImage = `url(${noiseURI})`;

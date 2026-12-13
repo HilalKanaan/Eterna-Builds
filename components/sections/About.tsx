@@ -1,8 +1,8 @@
-﻿"use client";
+"use client";
 
 import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { splitTextToChars } from "@/lib/splitText";
 
 export default function About() {
@@ -113,7 +113,7 @@ export default function About() {
   };
 
   const handleKeywordMouseMove = (e: React.MouseEvent) => {
-    // Use quickTo refs â€” no React re-render
+    // Use quickTo refs — no React re-render
     previewXTo.current?.(e.clientX + 20);
     previewYTo.current?.(e.clientY - 100);
   };
@@ -127,7 +127,7 @@ export default function About() {
         <span
           key={index}
           className="about-word inline-block mr-[0.3em] italic text-sage cursor-pointer"
-          data-hover
+         
           onMouseEnter={(e) =>
             handleKeywordHover(e, "/images/bold-preview.jpg", true)
           }
@@ -145,7 +145,7 @@ export default function About() {
         <span
           key={index}
           className="about-word inline-block mr-[0.3em] italic text-sage cursor-pointer"
-          data-hover
+         
           onMouseEnter={(e) =>
             handleKeywordHover(e, "/images/timeless-preview.jpg", true)
           }
@@ -231,7 +231,7 @@ export default function About() {
         </div>
       </div>
 
-      {/* Hover Preview Image â€” positioned via GSAP quickTo (no re-renders) */}
+      {/* Hover Preview Image — positioned via GSAP quickTo (no re-renders) */}
       <div
         ref={previewRef}
         className="fixed top-0 left-0 pointer-events-none z-50"

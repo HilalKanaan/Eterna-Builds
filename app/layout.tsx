@@ -5,6 +5,7 @@ import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvide
 import Preloader from "@/components/ui/Preloader";
 import FilmGrain from "@/components/ui/FilmGrain";
 import { BRAND } from "@/lib/constants";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -53,7 +54,7 @@ const JSON_LD = {
   url: SITE_URL,
   logo: `${SITE_URL}/icon.png`,
   image: `${SITE_URL}/opengraph-image.jpg`,
-  email: "info@eterna-builds.com",
+  email: BRAND.contact.email,
   telephone: [BRAND.contact.lebanon.phone, BRAND.contact.saudi.phone],
   areaServed: [
     { "@type": "Country", name: "Lebanon" },
@@ -86,6 +87,9 @@ export default function RootLayout({
         <Preloader />
         <FilmGrain />
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        {/* Real-visitor load times, only on Vercel (the script lives there).
+            Turn it on under Project → Speed Insights in the Vercel dashboard. */}
+        {process.env.VERCEL && <SpeedInsights />}
       </body>
     </html>
   );

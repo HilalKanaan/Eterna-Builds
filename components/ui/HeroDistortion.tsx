@@ -193,10 +193,17 @@ export default function HeroDistortion({
     canvas.addEventListener("mouseenter", handleMouseEnter);
     canvas.addEventListener("mouseleave", handleMouseLeave);
 
-    // Render loop
+    // Render loop: runs only while the canvas is on screen and the tab is
+    // visible, so the GPU idles once the visitor scrolls past the hero.
     const startTime = performance.now();
+    let onScreen = true;
+    let running = false;
 
     const render = () => {
+      if (!onScreen || document.hidden) {
+        running = false;
+        return;
+      }
       const time = (performance.now() - startTime) / 1000;
 
       // Smooth mouse lerp
@@ -217,10 +224,23 @@ export default function HeroDistortion({
       rafRef.current = requestAnimationFrame(render);
     };
 
-    rafRef.current = requestAnimationFrame(render);
+    const start = () => {
+      if (running || !onScreen || document.hidden) return;
+      running = true;
+      rafRef.current = requestAnimationFrame(render);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      start();
+    });
+    observer.observe(canvas);
+    document.addEventListener("visibilitychange", start);
+    start();
 
     return () => {
       cancelAnimationFrame(rafRef.current);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", start);
       canvas.removeEventListener("mousemove", handleMouseMove);
       canvas.removeEventListener("mouseenter", handleMouseEnter);
       canvas.removeEventListener("mouseleave", handleMouseLeave);

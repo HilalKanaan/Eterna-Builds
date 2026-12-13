@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useRef, useEffect } from "react";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
@@ -22,14 +22,14 @@ export default function ScrollGuide() {
     window.addEventListener("preloaderComplete", show);
     const fallback = setTimeout(show, 6000);
 
-    // Bounce the arrow forever (not for visitors who ask for less motion)
-    if (!prefersReducedMotion()) gsap.to(arrow, {
-      y: 6,
-      duration: 0.8,
-      ease: "power1.inOut",
-      repeat: -1,
-      yoyo: true,
-    });
+    // Bounce the arrow, only where the guide is shown (md and up) and not for
+    // visitors who ask for less motion.
+    const mm = gsap.matchMedia();
+    if (!prefersReducedMotion()) {
+      mm.add("(min-width: 768px)", () => {
+        gsap.to(arrow, { y: 6, duration: 0.8, ease: "power1.inOut", repeat: -1, yoyo: true });
+      });
+    }
 
     // Progress bar tracks scroll position
     ScrollTrigger.create({
@@ -49,6 +49,7 @@ export default function ScrollGuide() {
     });
 
     return () => {
+      mm.revert();
       window.removeEventListener("preloaderComplete", show);
       clearTimeout(fallback);
     };

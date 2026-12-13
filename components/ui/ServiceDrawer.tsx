@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useRef } from "react";
 import Image from "next/image";
@@ -22,7 +22,7 @@ interface ServiceDrawerProps {
   id?: string;
   /** "dark" uses charcoal bg, "forest" uses deep-green bg */
   theme?: "dark" | "forest";
-  /** Scroll in opposite direction â€” slider starts at end and moves right */
+  /** Scroll in opposite direction — slider starts at end and moves right */
   reverse?: boolean;
 }
 
@@ -46,10 +46,7 @@ export default function ServiceDrawer({
       ? "from-[#1a4540]/90 to-deep-green"
       : "from-[#2a2a2a] to-charcoal";
 
-  const overlayGradient =
-    theme === "forest"
-      ? "bg-gradient-to-b from-deep-green/10 via-deep-green/50 to-deep-green"
-      : "bg-gradient-to-b from-charcoal/10 via-charcoal/50 to-charcoal";
+  const overlayGradient = theme === "forest" ? "eb-scrim-card-forest" : "eb-scrim-card-dark";
 
   useGSAP(
     () => {
@@ -134,7 +131,14 @@ export default function ServiceDrawer({
             });
           }
         };
-        gsap.ticker.add(tickerCallback);
+        // Run the per-frame skew check only while this slider is in view.
+        ScrollTrigger.create({
+          trigger: section,
+          start: "top bottom",
+          end: () => `+=${scrollDistance + window.innerHeight * 2}`,
+          onToggle: (self) =>
+            self.isActive ? gsap.ticker.add(tickerCallback) : gsap.ticker.remove(tickerCallback),
+        });
 
         // Card reveals
         const revealCards = Array.from(
@@ -213,8 +217,9 @@ export default function ServiceDrawer({
       {/* Horizontal Slider (Desktop) / Vertical Cards (Mobile) */}
       <div
         ref={sliderRef}
-        className="flex flex-col md:flex-row md:h-screen md:items-center gap-6 md:gap-8 px-6 md:px-16 py-8 md:py-0 md:pt-24 md:w-fit"
-        data-cursor-text="Drag"
+        data-scroll-track
+        className="flex flex-col md:flex-row md:h-svh md:items-center gap-6 md:gap-8 px-6 md:px-16 py-8 md:py-0 md:pt-24 md:w-fit"
+       
       >
         {/* Spacer for section header on desktop */}
         <div className="hidden md:block min-w-[25vw] flex-shrink-0" />
@@ -223,7 +228,7 @@ export default function ServiceDrawer({
           <div
             key={i}
             className="w-full max-w-full md:w-[40vw] lg:w-[30vw] flex-shrink-0"
-            data-cursor-text="View"
+           
           >
             <TiltCard className="service-card-inner relative overflow-hidden rounded-lg aspect-[3/4] md:aspect-[4/5]">
               <div

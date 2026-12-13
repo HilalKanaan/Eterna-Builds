@@ -100,7 +100,6 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
             href="/eterna-builds-company-profile-2026.pdf"
             download
             className="inline-flex items-center gap-2 bg-sage hover:bg-stone-white text-deep-green font-heading font-semibold text-sm tracking-wider uppercase rounded-full px-5 py-2.5 transition-colors duration-300"
-            data-hover
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0">
               <path d="M8 2v8m0 0L5 7m3 3l3-3M3 13h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -113,7 +112,6 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
             ref={closeRef}
             onClick={onClose}
             className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-light-grey/70 hover:text-light-grey transition-colors duration-200 p-2.5"
-            data-hover
             aria-label="Close company profile"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -137,7 +135,7 @@ export default function CompanyProfileModal({ isOpen, onClose }: CompanyProfileM
         {/* Mobile: download CTA */}
         <div className="flex md:hidden flex-col items-center justify-center gap-8 px-8 text-center h-full">
           <Image
-            src="/images/Logo copy.png"
+            src="/images/eterna-logo.png"
             alt={BRAND.name}
             width={200}
             height={172}
